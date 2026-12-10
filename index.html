@@ -128,6 +128,7 @@ body.full .nav{padding-top:calc(env(safe-area-inset-top) + 8px)}
 .pb{height:50px;border-radius:14px;font-weight:600;font-size:17px;background:var(--fill)}
 .pb.pri{background:var(--blue);color:#fff}
 .pb:disabled{opacity:.4}
+.say1{width:100%;display:flex;gap:8px;align-items:center;justify-content:center}
 .pb svg{width:22px;height:22px;vertical-align:middle}
 .donei{width:56px;height:56px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:4px auto 8px}
 .donei svg{width:30px;height:30px}
@@ -136,6 +137,7 @@ body.full .nav{padding-top:calc(env(safe-area-inset-top) + 8px)}
 .at i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center}
 .at i::after{content:"";width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.55)}
 .at.on{bottom:calc(env(safe-area-inset-bottom) + 260px)}
+.at{touch-action:none;cursor:grab}.at.drag{cursor:grabbing;transition:none}.at.snap{transition:left .25s cubic-bezier(.2,.8,.2,1),top .25s cubic-bezier(.2,.8,.2,1)}
 .hb{position:absolute;left:50%;bottom:8px;translate:-50% 0;width:140px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:60}
 .hbz{position:absolute;left:30%;right:30%;bottom:0;height:26px;z-index:61}
 .home~.hb,.hb.lt{background:#fff}
@@ -352,13 +354,13 @@ const SBAR=dark=>`<div class="sbar${dark?' light':''}"><span id="clk"></span><sp
 function stepCard(){if(!cur)return '';const n=cur.steps.length;
  if(done)return `<div class="step"><div class="donei">${S('<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')}</div><div class="st" style="text-align:center">All done! You did it.</div><div class="sb2" style="grid-template-columns:1fr 1fr"><button class="pb" data-act="again-guide">Show again</button><button class="pb pri" data-act="finish">Finish</button></div></div>`;
  const s=cur.steps[step];
- return `<div class="step" role="dialog" aria-live="polite"><div class="sh"><span class="pip">${step+1}</span>Step ${step+1} of ${n} &middot; ${esc(cur.name)}<button class="x" data-act="close" aria-label="Close guide">${S('<path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</button></div><div class="st">${esc(s.say)}</div><div class="prog">${cur.steps.map((_,i)=>`<i class="${i<=step?'d':''}"></i>`).join('')}</div><div class="sb2"><button class="pb" data-act="back" ${step?'':'disabled'}>Back</button><button class="pb" data-act="say" aria-label="Say it again">${S(GL.snd.replace(/#fff/g,'currentColor').replace(/stroke="#fff"/g,'stroke="currentColor"'))}</button><button class="pb pri" data-act="next">${step===n-1?'Done':'Next'}</button></div></div>`}
+ return `<div class="step" role="dialog" aria-live="polite"><div class="sh"><span class="pip">${step+1}</span>Step ${step+1} of ${n} &middot; ${esc(cur.name)}<button class="x" data-act="close" aria-label="Close guide">${S('<path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</button></div><div class="st">${esc(s.say)}</div><div class="prog">${cur.steps.map((_,i)=>`<i class="${i<=step?'d':''}"></i>`).join('')}</div><button class="pb say1" data-act="say">${S(GL.snd.replace(/#fff/g,'currentColor'))} Say it again</button></div>`}
 
 function render(anim){
  const s=cur?(done?lastScreen:cur.steps[step].s):(view==='home'?'home':MAIN);
  tgt=cur&&!done?cur.steps[step].t:'';num=step+1;
  const isHome=s==='home';
- $('#scr').innerHTML=`<div class="island"></div>${SBAR(isHome)}${isHome?homeView():setView(s)}${stepCard()}${sheetOpen?'':`<button class="at${cur?' on':''}" data-act="helper" aria-label="Ask for help by voice"><i></i></button>`}${sheetOpen?sheetHtml():''}<div class="hb${isHome?' lt':''}"></div><button class="hbz" data-act="home" aria-label="Home"></button>`;
+ $('#scr').innerHTML=`<div class="island"></div>${SBAR(isHome)}${isHome?homeView():setView(s)}${stepCard()}${sheetOpen?'':`<button class="at${cur?' on':''}" style="${atStyle()}" data-act="helper" aria-label="Ask for help by voice"><i></i></button>`}${sheetOpen?sheetHtml():''}<div class="hb${isHome?' lt':''}"></div><button class="hbz" data-act="home" aria-label="Home"></button>`;
  const v=$('#scr .view');if(anim&&v)v.classList.add(anim);
  clock();
  const h=$('#scr [data-hit]');if(h){const b=h.closest('.body');if(b){b.style.scrollBehavior='auto';b.scrollTop=Math.max(0,h.offsetTop-150)}}
@@ -406,7 +408,7 @@ function native(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();co
 function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{tts&&tts.stop()}catch(e){}}
 
 /* ---------- listening: Claude dictation, else browser speech, else typing ---------- */
-const VOICE_URL='';
+const VOICE_URL='https://iridescent-salmiakki-5b23f4.netlify.app';
 let dict=null,dictState='wait',listening=false,acc='';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
@@ -436,8 +438,26 @@ function nativeListen(){
   d.onFinal(({text})=>{acc=(acc+' '+text).trim();setHeard(acc);if(match(acc)||CMD.some(([,re])=>re.test(norm(acc).trim()))){const t=acc;acc='';d.stop().catch(()=>{});micUI(false);handle(t)}});
   d.onState(({state,reason})=>{if(state==='listening')micUI(true);else{micUI(false);if(acc){const t=acc;acc='';handle(t)}else if(reason&&!/stopped/.test(reason)&&$('#heard')&&/Listening/.test($('#heard').textContent))setHeard('I did not hear anything. Tap the mic and try again.',1)}})}catch(e){dictState='none'}})();
 
+/* ---------- draggable assistive button: drag anywhere, snaps to the nearest side, remembers its spot ---------- */
+let atPos=null;try{atPos=JSON.parse(localStorage.getItem('atPos'))}catch(e){}
+let atDrag=null,atMoved=false;
+const AT_M=12;
+function atStyle(){if(!atPos)return '';const sc=$('#scr'),W=sc.offsetWidth,H=sc.offsetHeight,x=atPos.side==='l'?AT_M:W-58-AT_M,y=Math.max(54,Math.min(H-58-30,atPos.y));return `left:${x}px;top:${y}px;right:auto;bottom:auto`}
+$('#scr').addEventListener('pointerdown',e=>{const b=e.target.closest('.at');if(!b)return;const sc=$('#scr'),r=sc.getBoundingClientRect(),k=r.width/sc.offsetWidth,br=b.getBoundingClientRect();
+ atDrag={b,r,k,dx:(e.clientX-br.left)/k,dy:(e.clientY-br.top)/k,sx:e.clientX,sy:e.clientY};atMoved=false;b.setPointerCapture(e.pointerId)});
+$('#scr').addEventListener('pointermove',e=>{if(!atDrag)return;const{b,r,k,dx,dy,sx,sy}=atDrag;
+ if(!atMoved&&Math.hypot(e.clientX-sx,e.clientY-sy)<6)return;atMoved=true;b.classList.remove('snap');b.classList.add('drag');
+ const sc=$('#scr'),W=sc.offsetWidth,H=sc.offsetHeight;
+ const x=Math.max(AT_M,Math.min(W-58-AT_M,(e.clientX-r.left)/k-dx)),y=Math.max(54,Math.min(H-58-30,(e.clientY-r.top)/k-dy));
+ Object.assign(b.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'});atDrag.x=x;atDrag.y=y});
+const atEnd=()=>{if(!atDrag)return;const{b,x,y}=atDrag;atDrag=null;if(!atMoved)return;
+ atPos={side:x+29<$('#scr').offsetWidth/2?'l':'r',y};try{localStorage.setItem('atPos',JSON.stringify(atPos))}catch(e){}
+ b.classList.remove('drag');b.classList.add('snap');b.setAttribute('style',atStyle())};
+$('#scr').addEventListener('pointerup',atEnd);$('#scr').addEventListener('pointercancel',atEnd);
+
 /* ---------- events ---------- */
 $('#scr').addEventListener('click',e=>{
+ if(atMoved&&e.target.closest('.at')){atMoved=false;return}
  const hit=e.target.closest('[data-hit]');if(hit&&cur&&!done){tapHit(hit);return}
  const a=e.target.closest('[data-act]'),chip=e.target.closest('[data-chip]'),ap=e.target.closest('[data-app]'),bk=e.target.closest('[data-back]');
  if(chip){sheetOpen=false;start(G.find(g=>g.id===chip.dataset.chip));return}
