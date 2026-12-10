@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tap Guide</title>
+<meta name="claude:search" content="A pretend phone home screen and Settings app that teaches older adults where to tap. Say or type a problem like my phone is full and glowing yellow numbered circles walk you through the real Settings path step by step, read out loud. Looks like a familiar smartphone with grouped settings lists; covers storage, battery, SIM, Wi-Fi, Bluetooth, text size and more.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tap Guide">
+<meta name="theme-color" content="#000000">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and native; the phone itself is the page, no headings, no explaining.
+   IDEA: a familiar smartphone with a patient helper living inside it.
+   PICTURE: the home screen, then the Settings app, with a glowing yellow numbered circle on the next tap.
+   COLOUR and TYPE: system greys and whites, system blue for actions, safety yellow only for "tap here"; system font stack.
+   LAYOUT: full screen on phones; a single phone body centred on desktops. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--cell:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#8a8a8e,#98989f);--sep:light-dark(#c6c6c8,#38383a);--blue:light-dark(#007aff,#0a84ff);--green:#34c759;--fill:light-dark(#e3e3e8,#2c2c2e);--glass:light-dark(rgba(250,250,252,.86),rgba(36,36,38,.86));--y:#ffd60a;--page:light-dark(#dfe1e6,#0b0b0d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;letter-spacing:-.01em;overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#box{position:relative}
+.frame{position:absolute;left:0;top:0;width:421px;height:880px;padding:14px;border-radius:66px;background:#111;box-shadow:0 0 0 2px #3a3a3c,0 30px 80px rgba(0,0,0,.35);transform-origin:0 0}
+.scr{position:relative;width:393px;height:852px;border-radius:52px;overflow:hidden;background:var(--bg);isolation:isolate}
+.island{position:absolute;top:11px;left:50%;translate:-50% 0;width:122px;height:36px;border-radius:20px;background:#000;z-index:50}
+body.full{background:var(--bg)}
+body.full #stage{display:block}body.full #box{width:100%!important;height:100%!important}
+body.full .frame{position:static;width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;background:none;transform:none!important}
+body.full .scr{width:100%;height:100%;border-radius:0}
+body.full .island,body.full .sbar{display:none}
+.sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0 50px;font-weight:600;font-size:17px;z-index:40;pointer-events:none}
+.sbar.light{color:#fff}
+.sbar svg{height:13px}
+.sbar .ic{display:flex;gap:6px;align-items:center}
+.view{position:absolute;inset:0;display:flex;flex-direction:column}
+.push{animation:push .32s cubic-bezier(.2,.8,.2,1)}
+.pop{animation:pop .32s cubic-bezier(.2,.8,.2,1)}
+.zoom{animation:zoom .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes push{from{transform:translateX(40%);opacity:.4}}
+@keyframes pop{from{transform:translateX(-25%);opacity:.4}}
+@keyframes zoom{from{transform:scale(.86);opacity:0}}
+/* home */
+.home{background:radial-gradient(120% 80% at 15% 10%,#f6a96b 0,transparent 55%),radial-gradient(110% 90% at 90% 30%,#c4568f 0,transparent 60%),radial-gradient(120% 90% at 40% 100%,#3a2f8f 0,transparent 65%),#5b3a8a;color:#fff;padding:calc(env(safe-area-inset-top) + 74px) 22px calc(env(safe-area-inset-bottom) + 24px)}
+body.full .home{padding-top:calc(env(safe-area-inset-top) + 34px)}
+.widget{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px}
+.wd{height:155px;border-radius:24px;padding:14px 16px;background:rgba(255,255,255,.2);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.wd .big{font-size:44px;font-weight:300;line-height:1;margin-top:6px}
+.wd small{display:block;font-size:13px;font-weight:600;opacity:.9}
+.wd .day{font-size:13px;font-weight:700;color:#ff6b5e;text-transform:uppercase}
+.wd .ev{margin-top:10px;font-size:13px;border-left:3px solid #ffd60a;padding-left:6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 10px}
+.app{position:relative;display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:500;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.app .ai{width:62px;height:62px;border-radius:15px;display:block;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.app:active .ai{filter:brightness(.8)}
+.dots{display:flex;gap:8px;justify-content:center;margin:auto 0 14px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}.dots i:first-child{background:#fff}
+.dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 14px;border-radius:32px;background:rgba(255,255,255,.22);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.dock .app span:last-child{display:none}
+/* settings */
+.nav{flex:none;padding:calc(env(safe-area-inset-top) + 54px) 8px 0;background:var(--bg);position:relative;z-index:3}
+body.full .nav{padding-top:calc(env(safe-area-inset-top) + 8px)}
+.nbar{height:44px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.back{color:var(--blue);display:flex;align-items:center;gap:2px;font-size:17px;justify-self:start;padding:6px 4px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back svg{width:13px;height:21px;flex:none}
+.ntitle{font-weight:600;font-size:17px;white-space:nowrap}
+.body{flex:1;overflow-y:auto;position:relative;padding:0 16px 320px;scroll-behavior:smooth}
+.large{font-size:34px;font-weight:700;letter-spacing:.01em;margin:2px 4px 8px}
+.search{display:flex;gap:6px;align-items:center;height:36px;border-radius:10px;background:var(--fill);color:var(--sub);padding:0 8px;margin-bottom:22px}
+.search svg{width:16px;height:16px}
+.gh{font-size:13px;color:var(--sub);text-transform:uppercase;margin:0 16px 7px}
+.gf{font-size:13px;color:var(--sub);margin:7px 16px 0}
+.grp{background:var(--cell);border-radius:10px;overflow:hidden;margin-bottom:24px}
+.gf+.grp,.grp+.gf{margin-top:0}
+.gf{margin-bottom:24px;margin-top:-17px}
+.cell{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;background:var(--cell)}
+.cell::after{content:"";position:absolute;left:var(--ind,16px);right:0;bottom:0;height:.5px;background:var(--sep)}
+.cell:last-child::after{display:none}
+.cell.has{--ind:59px}
+.cell .ico{width:30px;height:30px;border-radius:7px;flex:none;display:grid;place-items:center}
+.cell .ico svg{width:20px;height:20px}
+.lab{flex:1;padding:11px 0}
+.lab small{display:block;color:var(--sub);font-size:14px;margin-top:1px}
+.val{color:var(--sub);white-space:nowrap}
+.chev{width:8px;height:14px;color:#c4c4c7;flex:none}
+.tg{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;transition:background .25s}
+.tg::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15);transition:transform .25s}
+.tg.on{background:var(--green)}.tg.on::after{transform:translateX(20px)}
+.chk{color:var(--blue);font-weight:600;width:18px}
+.btnrow .lab{color:var(--blue);text-align:left}
+.btnrow.red .lab{color:#ff3b30}
+.sl{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0}
+.sl svg{width:18px;height:18px;color:var(--sub);flex:none}
+.sl .tr{flex:1;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue) 0 var(--p,50%),var(--fill) 0)}
+.sl .kn{width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);margin-left:-14px;position:relative;left:var(--p,50%);margin-right:-14px;position:absolute}
+.slw{flex:1;position:relative;display:flex;align-items:center}
+.prof{display:flex;gap:14px;align-items:center;padding:10px 16px}
+.av{width:60px;height:60px;border-radius:50%;background:linear-gradient(#b8bcc6,#8d929e);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:600}
+.prof b{font-size:20px;font-weight:500}.prof small{display:block;color:var(--sub);font-size:13px}
+.bars{display:flex;height:10px;border-radius:3px;overflow:hidden;margin:4px 0 8px}
+/* tap target */
+.hit{cursor:pointer}
+.cell.hit{background:color-mix(in srgb,var(--y) 22%,var(--cell));box-shadow:inset 0 0 0 3px var(--y)}
+.app.hit .ai{box-shadow:0 0 0 4px var(--y),0 0 28px 6px rgba(255,214,10,.75)}
+.num{position:absolute;width:38px;height:38px;border-radius:50%;background:var(--y);color:#000;font-weight:700;font-size:20px;display:grid;place-items:center;border:2.5px solid #000;z-index:5;pointer-events:none;animation:glow 1.4s infinite}
+.cell .num{right:8px;top:50%;margin-top:-19px}
+.cell.hit .val,.cell.hit .chev,.cell.hit .chk{visibility:hidden}
+.cell.hit.k-tg .num{right:66px}
+.app .num{right:-6px;top:-12px}
+@keyframes glow{0%{box-shadow:0 0 0 0 rgba(255,214,10,.9)}70%{box-shadow:0 0 0 16px rgba(255,214,10,0)}100%{box-shadow:0 0 0 0 rgba(255,214,10,0)}}
+.pressed{filter:brightness(.88)}
+/* step card */
+.step{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:20;background:var(--glass);backdrop-filter:blur(30px) saturate(1.6);-webkit-backdrop-filter:blur(30px) saturate(1.6);border-radius:28px;padding:16px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.22);animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sh{display:flex;align-items:center;gap:8px;color:var(--sub);font-size:14px;font-weight:600}
+.sh .pip{width:24px;height:24px;border-radius:50%;background:var(--y);color:#000;display:grid;place-items:center;font-size:13px;border:2px solid #000}
+.sh .x{margin-left:auto;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--sub)}
+.sh .x svg{width:12px;height:12px}
+.st{font-size:22px;font-weight:600;line-height:1.25;margin:8px 2px 12px}
+.prog{display:flex;gap:4px;margin:0 2px 14px}.prog i{flex:1;height:4px;border-radius:2px;background:var(--fill)}.prog i.d{background:var(--ink)}
+.sb2{display:grid;grid-template-columns:1fr 50px 1.4fr;gap:8px}
+.pb{height:50px;border-radius:14px;font-weight:600;font-size:17px;background:var(--fill)}
+.pb.pri{background:var(--blue);color:#fff}
+.pb:disabled{opacity:.4}
+.pb svg{width:22px;height:22px;vertical-align:middle}
+.donei{width:56px;height:56px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:4px auto 8px}
+.donei svg{width:30px;height:30px}
+/* assistive button + home bar */
+.at{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 190px);width:58px;height:58px;border-radius:17px;background:rgba(30,30,30,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:grid;place-items:center;z-index:30}
+.at i{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.3);display:grid;place-items:center}
+.at i::after{content:"";width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.55)}
+.at.on{bottom:calc(env(safe-area-inset-bottom) + 260px)}
+.hb{position:absolute;left:50%;bottom:8px;translate:-50% 0;width:140px;height:5px;border-radius:3px;background:var(--ink);opacity:.85;z-index:60}
+.hbz{position:absolute;left:30%;right:30%;bottom:0;height:26px;z-index:61}
+.home~.hb,.hb.lt{background:#fff}
+body.full .hb{display:none}body.full .hbz{display:none}
+/* helper sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.35);z-index:70;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:71;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 18px calc(env(safe-area-inset-bottom) + 26px);animation:up .35s cubic-bezier(.2,.8,.2,1);max-height:88%;overflow-y:auto}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 12px}
+.shh{display:flex;align-items:center;justify-content:space-between}
+.shh b{font-size:28px;font-weight:700}
+.heard{min-height:58px;font-size:22px;font-weight:500;margin:10px 0 8px;line-height:1.3}
+.heard.q{color:var(--sub)}
+.micz{display:grid;justify-items:center;gap:10px;margin:6px 0 18px}
+.mic{width:84px;height:84px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px color-mix(in srgb,var(--blue) 40%,transparent)}
+.mic svg{width:36px;height:36px}
+.mic.on{background:#ff3b30;animation:ring 1.2s infinite}
+@keyframes ring{50%{box-shadow:0 0 0 14px rgba(255,59,48,.18)}}
+.wave{display:flex;gap:4px;height:26px;align-items:center}
+.wave i{width:4px;height:6px;border-radius:2px;background:var(--sub)}
+.wave.on i{background:#ff3b30;animation:wv .9s infinite ease-in-out}
+.wave.on i:nth-child(2){animation-delay:.1s}.wave.on i:nth-child(3){animation-delay:.2s}.wave.on i:nth-child(4){animation-delay:.3s}.wave.on i:nth-child(5){animation-delay:.4s}
+@keyframes wv{50%{height:24px}}
+.ml{font-size:15px;color:var(--sub)}
+.tf{display:flex;gap:8px;margin-bottom:16px}
+.tf input{flex:1;height:44px;border-radius:12px;border:0;background:var(--cell);padding:0 14px;font-size:17px;outline:none}
+.tf button{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+.tf button svg{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--cell);border-radius:18px;padding:9px 14px;font-size:15px;font-weight:500}
+.toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);translate:-50% 0;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:12px 18px;border-radius:20px;font-weight:600;z-index:80;box-shadow:0 8px 30px rgba(0,0,0,.2);width:max-content;max-width:90%;text-align:center;animation:up .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><div id="box"><div class="frame"><div class="scr" id="scr"></div></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const S=(p,v='0 0 24 24')=>`<svg viewBox="${v}" aria-hidden="true">${p}</svg>`;
+const W='fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.1"';
+function gear(r1,r2,n,h){const s=Math.PI/n;let d='';for(let i=0;i<n;i++){const a=i*2*s-Math.PI/2;[[a-.75*s,r2],[a-.45*s,r1],[a+.45*s,r1],[a+.75*s,r2]].forEach(([q,r],j)=>{d+=(i||j?'L':'M')+(12+r*Math.cos(q)).toFixed(2)+' '+(12+r*Math.sin(q)).toFixed(2)})}return d+`ZM${12+h} 12a${h} ${h} 0 1 0 ${-2*h} 0a${h} ${h} 0 1 0 ${2*h} 0Z`}
+const GL={
+air:'<path fill="#fff" d="M21 15.5v-1.8l-7.6-4.6V4a1.4 1.4 0 0 0-2.8 0v5.1L3 13.7v1.8l7.6-2.3v4.6L8.8 19v1.4l3.2-.9 3.2.9V19l-1.8-1.2v-4.6z"/>',
+wifi:`<path ${W} stroke-width="2.4" d="M3.5 9.5a12 12 0 0 1 17 0M6.6 12.8a7.6 7.6 0 0 1 10.8 0M9.6 16a3.3 3.3 0 0 1 4.8 0"/><circle cx="12" cy="19" r="1.5" fill="#fff"/>`,
+bt:`<path ${W} d="M7 7.5 17 16.5l-5 4.3V3.2l5 4.3L7 16.5"/>`,
+cell:`<path ${W} d="M12 10v11M8.3 5.5a5 5 0 0 0 0 7M15.7 5.5a5 5 0 0 1 0 7M5.4 3a9 9 0 0 0 0 12M18.6 3a9 9 0 0 1 0 12"/><circle cx="12" cy="9" r="1.7" fill="#fff"/>`,
+link:`<path ${W} stroke-width="2.3" d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>`,
+bat:'<rect x="2.5" y="7.5" width="17" height="9" rx="2.4" fill="none" stroke="#fff" stroke-width="1.7"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="#fff"/><path d="M21.3 10.5v3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+gear:`<path fill="#fff" fill-rule="evenodd" d="${gear(10,7.4,10,3.3)}"/>`,
+acc:`<circle cx="12" cy="4.6" r="2.1" fill="#fff"/><path ${W} stroke-width="2.3" d="M4.5 8.6 12 10l7.5-1.4M12 10v4.4L8.6 21M12 14.4l3.4 6.6"/>`,
+cam:'<path fill="#fff" d="M4 7.2h3.2L8.8 5h6.4l1.6 2.2H20a1.2 1.2 0 0 1 1.2 1.2v9.4A1.2 1.2 0 0 1 20 19H4a1.2 1.2 0 0 1-1.2-1.2V8.4A1.2 1.2 0 0 1 4 7.2z"/><circle cx="12" cy="12.8" r="3.6" fill="#000" opacity=".35"/>',
+sun:'<circle cx="12" cy="12" r="4.2" fill="#fff"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>',
+apps:'<rect x="4" y="4" width="7" height="7" rx="2" fill="#fff"/><rect x="13" y="4" width="7" height="7" rx="2" fill="#fff"/><rect x="4" y="13" width="7" height="7" rx="2" fill="#fff"/><rect x="13" y="13" width="7" height="7" rx="2" fill="#fff"/>',
+srch:`<circle cx="10.5" cy="10.5" r="5.5" ${W} stroke-width="2.4"/><path ${W} stroke-width="2.6" d="m15 15 5 5"/>`,
+wall:'<path fill="#fff" d="M3 18.5 8.5 11l4 4.5 3-3.2 5.5 6.2z"/><circle cx="16.5" cy="7" r="2.3" fill="#fff"/>',
+bell:'<path fill="#fff" d="M12 2.8a6 6 0 0 0-6 6v4.4L4 16.4V17h16v-.6l-2-3.2V8.8a6 6 0 0 0-6-6zM9.6 18.4a2.4 2.4 0 0 0 4.8 0z"/>',
+snd:`<path fill="#fff" d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z"/><path ${W} d="M15.6 9.2a4 4 0 0 1 0 5.6M18.4 6.4a8 8 0 0 1 0 11.2"/>`,
+moon:'<path fill="#fff" d="M19.8 14.8A8.2 8.2 0 0 1 9.2 4.2a8.2 8.2 0 1 0 10.6 10.6z"/>',
+hour:'<path fill="#fff" d="M6.5 3h11v3.2c0 1.5-.8 2.9-2 3.8L13 12l2.5 2c1.2.9 2 2.3 2 3.8V21h-11v-3.2c0-1.5.8-2.9 2-3.8L11 12 8.5 10c-1.2-.9-2-2.3-2-3.8z"/>',
+lock:`<rect x="5" y="10.5" width="14" height="10.5" rx="2.4" fill="#fff"/><path ${W} stroke-width="2.4" d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>`,
+sos:'<text x="12" y="15.6" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">SOS</text>',
+shield:'<path fill="#fff" d="M12 2.5 4.5 5.4v6c0 4.6 3.2 8.6 7.5 10.1 4.3-1.5 7.5-5.5 7.5-10.1v-6z"/>',
+globe:`<circle cx="12" cy="12" r="8.5" ${W}/><path ${W} stroke-width="1.6" d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17"/>`,
+clock:`<circle cx="12" cy="12" r="8.5" ${W}/><path ${W} d="M12 7v5l3.3 2"/>`,
+upd:`<path ${W} stroke-width="2.3" d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.5H15"/>`,
+loc:'<path fill="#fff" d="M20.5 3.5 3.5 11l7.6 1.9 1.9 7.6z"/>',
+store:'<rect x="4" y="5" width="16" height="5.5" rx="1.6" fill="#fff"/><rect x="4" y="13.5" width="16" height="5.5" rx="1.6" fill="#fff"/>',
+aa:'<text x="12" y="16.8" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">AA</text>',
+chat:'<path fill="#fff" d="M12 4C6.8 4 3 7.3 3 11.2c0 2.1 1.1 4 3 5.3L5.3 20l3.9-2.1c.9.2 1.8.3 2.8.3 5.2 0 9-3.3 9-7S17.2 4 12 4z"/>',
+};
+/* label -> [colour, glyph] for Settings rows */
+const IC={'Airplane Mode':['#ff9500','air'],'Wi-Fi':['#007aff','wifi'],'Bluetooth':['#007aff','bt'],'Mobile Service':['#34c759','cell'],'Personal Hotspot':['#34c759','link'],'Battery':['#34c759','bat'],'General':['#8e8e93','gear'],'Accessibility':['#007aff','acc'],'Camera':['#8e8e93','cam'],'Display & Brightness':['#007aff','sun'],'Home Screen':['#5856d6','apps'],'Search':['#8e8e93','srch'],'Wallpaper':['#32ade6','wall'],'Notifications':['#ff3b30','bell'],'Sounds & Haptics':['#ff2d55','snd'],'Focus':['#5856d6','moon'],'Screen Time':['#5856d6','hour'],'Passcode & Face Unlock':['#34c759','lock'],'Emergency SOS':['#ff3b30','sos'],'Privacy & Security':['#007aff','shield'],'Phone Storage':['#8e8e93','store'],'Date & Time':['#007aff','clock'],'Language & Region':['#007aff','globe'],'Software Update':['#8e8e93','upd'],'Location Services':['#007aff','loc'],'Text Size':['#007aff','aa'],'Messages':['#34c759','chat']};
+
+/* home screen apps: [name, background, glyph svg] */
+const now=new Date(),DAY=now.toLocaleDateString('en-US',{weekday:'short'}),DN=now.getDate();
+const APPI={
+Messages:['linear-gradient(#67e07a,#2fbf4a)',GL.chat],
+Phone:['linear-gradient(#67e07a,#2fbf4a)','<path fill="#fff" d="M7.2 10.6a13.5 13.5 0 0 0 6.2 6.2l2-2a.9.9 0 0 1 .95-.22 10 10 0 0 0 3.2.5.9.9 0 0 1 .9.9v3.2a.9.9 0 0 1-.9.9A15.6 15.6 0 0 1 4 4.5a.9.9 0 0 1 .9-.9h3.2a.9.9 0 0 1 .9.9 10 10 0 0 0 .5 3.2.9.9 0 0 1-.22.95z"/>'],
+Camera:['linear-gradient(#d9d9de,#9fa0a6)','<rect x="3" y="7" width="18" height="12" rx="2.5" fill="#2c2c2e"/><path d="M8.5 7 10 5h4l1.5 2z" fill="#2c2c2e"/><circle cx="12" cy="13" r="3.8" fill="#5c5c61" stroke="#e5e5ea" stroke-width="1.4"/>'],
+Photos:['#fff','<path d="M3 19 9 11l4 5 3-3 5 6z" fill="#34c759"/><path d="M3 19 9 11l4 5" fill="none"/><circle cx="16.5" cy="7.5" r="2.6" fill="#ff9f0a"/><path d="M3 19h18" stroke="#007aff" stroke-width="2"/>'],
+Calendar:['#fff',`<text x="12" y="8.3" text-anchor="middle" font-size="5" font-weight="700" fill="#ff3b30" font-family="system-ui,sans-serif">${DAY.toUpperCase()}</text><text x="12" y="19.5" text-anchor="middle" font-size="12" font-weight="400" fill="#000" font-family="system-ui,sans-serif">${DN}</text>`],
+Clock:['#000','<circle cx="12" cy="12" r="8.6" fill="#fff"/><path d="M12 6.5V12l3.5 2.4" stroke="#000" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 12 8 16.5" stroke="#ff9500" stroke-width="1" />'],
+Weather:['linear-gradient(#4aa8ff,#1b6fd8)','<circle cx="9" cy="9" r="3.6" fill="#ffd60a"/><path fill="#fff" d="M8 18.5h9a3.3 3.3 0 0 0 .3-6.6 4.6 4.6 0 0 0-8.7 1.4A2.6 2.6 0 0 0 8 18.5z"/>'],
+Maps:['linear-gradient(135deg,#e8f3dc,#cfe8f5)','<path d="M2 15 22 7M9 2l4 20" stroke="#fff" stroke-width="2.4"/><path d="M2 15 22 7M9 2l4 20" stroke="#f5c542" stroke-width="1"/><path fill="#ff3b30" d="M15 5a3 3 0 0 0-3 3c0 2.3 3 5.5 3 5.5s3-3.2 3-5.5a3 3 0 0 0-3-3z"/><circle cx="15" cy="8" r="1.1" fill="#fff"/>'],
+Notes:['#fff','<rect x="0" y="0" width="24" height="6.5" fill="#ffd60a"/><path d="M5 11h14M5 14.5h14M5 18h9" stroke="#c7c7cc" stroke-width="1"/>'],
+Mail:['linear-gradient(#5ab4ff,#1a7cf5)','<rect x="4" y="6.5" width="16" height="11" rx="1.6" fill="#fff"/><path d="m4.6 7.4 7.4 5.6 7.4-5.6" fill="none" stroke="#1a7cf5" stroke-width="1.3"/>'],
+Music:['linear-gradient(#b36bff,#6a3df0)','<path fill="#fff" d="M9 17.5V7l10-2v10.5"/><circle cx="7" cy="17.5" r="2.4" fill="#fff"/><circle cx="17" cy="15.5" r="2.4" fill="#fff"/><path d="M9 7l10-2" stroke="#fff" stroke-width="2.2"/>'],
+Calculator:['#1c1c1e','<g fill="#505050"><circle cx="7" cy="7" r="2.1"/><circle cx="12" cy="7" r="2.1"/><circle cx="7" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="7" cy="17" r="2.1"/><circle cx="12" cy="17" r="2.1"/></g><g fill="#ff9f0a"><circle cx="17" cy="7" r="2.1"/><circle cx="17" cy="12" r="2.1"/><circle cx="17" cy="17" r="2.1"/></g>'],
+Settings:['linear-gradient(#c9c9ce,#8e8e93)',`<path fill="#4a4a4e" fill-rule="evenodd" d="${gear(10.2,8,14,3.6)}"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#d1d1d6" stroke-width="1.6"/>`],
+Browser:['linear-gradient(#5ac8fa,#0a7aff)','<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M4 12h16M12 4c-2.6 2.8-2.6 13.2 0 16M12 4c2.6 2.8 2.6 13.2 0 16" fill="none" stroke="#fff" stroke-width="1.5"/>'],
+Helper:['linear-gradient(#ffe25c,#ffb800)','<rect x="9" y="3.5" width="6" height="11" rx="3" fill="#1c1c1e"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3.5" fill="none" stroke="#1c1c1e" stroke-width="2" stroke-linecap="round"/>'],
+Files:['#fff','<path d="M3 7a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#2f8cf5"/><path d="M3 10h18v7.5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#5aa9ff"/>'],
+};
+const HOME=['Calendar','Photos','Camera','Mail','Notes','Clock','Weather','Maps','Music','Calculator','Files','Settings','Helper'],DOCK=['Phone','Messages','Browser','Music'];
+
+/* ---------- Settings pages ----------
+   row: "Label;value;kind"  kind: on|off (switch), sl (slider), chk (checked), opt (option), btn, red, info, txt (plain)
+   group: array of rows; a leading "^text" is a header, a trailing "#text" a footer */
+const MAIN={title:'Settings',main:1,groups:[
+ ['Airplane Mode;;off','Wi-Fi;Home_Fiber','Bluetooth;On','Mobile Service;','Personal Hotspot;Off','Battery;'],
+ ['General;','Accessibility;','Camera;','Display & Brightness;','Home Screen;','Search;','Wallpaper;'],
+ ['Notifications;','Sounds & Haptics;','Focus;','Screen Time;'],
+ ['Passcode & Face Unlock;','Emergency SOS;','Privacy & Security;']]};
+const GEN=['^',['About;','Software Update;'],['Phone Storage;','Background App Refresh;'],['Date & Time;','Keyboard;','Fonts;','Language & Region;'],['Transfer or Reset Phone;']];
+const pg=(title,back,groups)=>({title,back,groups});
+const H={s:'home',t:'Settings',say:'Find the grey gear called Settings on your home screen. Tap it.'};
+const m=(t,say)=>({s:MAIN,t,say});
+const st=(s,t,say)=>({s,t,say});
+const GENP=pg('General','Settings',GEN.slice(1));
+
+const G=[
+{id:'storage',name:'Free up space',kw:['storage','space','full','memory','clear cache','cache','not enough space','phone is full','slow phone','delete','puno','puno na','walang space','kulang space','storage full','ram'],
+ steps:[H,m('General','Scroll down a little and tap General.'),st(GENP,'Phone Storage','Tap Phone Storage. It shows what is filling your phone.'),
+  st(pg('Phone Storage','General',[['^Phone','58 GB of 64 GB used;;bar'],['^Recommendations','Review Large Videos;Save 6.2 GB'],['Facebook;4.1 GB','TikTok;3.6 GB','Messenger;2.2 GB','YouTube;1.4 GB']]),'Facebook','Tap the biggest app. Here it is Facebook.'),
+  st(pg('Facebook','Phone Storage',[['App Size;300 MB;info','Documents & Data;3.8 GB;info'],['Offload App;;btn','#Frees space but keeps your photos and login. The icon stays.'],['Delete App;;red']]),'Offload App','Tap Offload App. It is safe. Your photos and login stay. Tap it again to confirm.')]},
+{id:'battery',name:'Make the battery last longer',kw:['battery','battery saver','power saving','low power','dies fast','drains','drain','low battery','lowbat','lobat','malowbat','nalolowbat','madaling malowbat','baterya','charge','charging','battery dies','namamatay'],
+ steps:[H,m('Battery','Tap Battery.'),
+  st(pg('Battery','Settings',[['Battery Percentage;;on','Low Power Mode;;off','#Low Power Mode saves battery until you charge again.'],['Battery Health & Charging;']]),'Low Power Mode','Tap the Low Power Mode switch. It turns yellow-green. Done.')]},
+{id:'sim',name:'Change your SIM',kw:['sim','sim card','change sim','dual sim','sim settings','sim configuration','which sim','esim','globe','smart','tnt','dito','m1','palit sim','ilipat sim','sim 1','sim 2','prepaid','new sim','tourist sim'],
+ steps:[H,m('Mobile Service','Tap Mobile Service.'),
+  st(pg('Mobile Service','Settings',[['Mobile Data;Globe'],['Default Voice Line;Globe'],['^SIMs','Globe;On','M1 Tourist;On'],['Add eSIM;;btn']]),'Mobile Data','Tap Mobile Data to choose which SIM uses the internet.'),
+  st(pg('Mobile Data','Mobile Service',[['Globe;;chk','M1 Tourist;;opt'],['Allow Mobile Data Switching;;off','#Use the SIM that has data or load.']]),'M1 Tourist','Tap the SIM you want to use. Here it is M1 Tourist. Done.')]},
+{id:'data',name:'Turn on mobile data',kw:['mobile data','data','no internet','internet not working','turn on data','cellular','buksan data','walang internet','load data','4g','5g','lte'],
+ steps:[H,m('Mobile Service','Tap Mobile Service.'),
+  st(pg('Mobile Service','Settings',[['Mobile Data;;off','Mobile Data Options;Roaming Off'],['^SIMs','Globe;On']]),'Mobile Data','Tap the Mobile Data switch so it turns green.')]},
+{id:'wifi',name:'Connect to Wi-Fi',kw:['wifi','wireless','internet','connect','wifi password','router','wayfay','hotel wifi','connect internet'],
+ steps:[H,m('Wi-Fi','Tap Wi-Fi.'),
+  st(pg('Wi-Fi','Settings',[['Wi-Fi;;on'],['^Networks','Hotel_Guest;Secured;info','Home_Fiber;Secured;info','Cafe_Free;;info']]),'Hotel_Guest','Tap the Wi-Fi name you want. Ask the staff if you are not sure.'),
+  st(pg('Enter Password','Wi-Fi',[['Password;Type it here;info'],['Join;;btn','#Type the password exactly, then tap Join.']]),'Join','Type the password, then tap Join.')]},
+{id:'bt',name:'Connect earphones or speaker',kw:['bluetooth','earphones','earbuds','headset','headphones','speaker','pair','car','connect speaker','airpods'],
+ steps:[H,m('Bluetooth','Turn on your earphones first. Then tap Bluetooth.'),
+  st(pg('Bluetooth','Settings',[['Bluetooth;;on'],['^My Devices','Car Audio;Not Connected'],['^Other Devices','JBL Speaker;;txt','Galaxy Buds;;txt','Living Room TV;;txt']]),'JBL Speaker','Tap the name of your device under Other Devices.')]},
+{id:'bright',name:'Make the screen brighter',kw:['brightness','bright','brighter','dim','dimmer','screen too dark','too dark','cant see screen','madilim screen','liwanag','ilaw','liwanagan','glare'],
+ steps:[H,m('Display & Brightness','Tap Display and Brightness.'),
+  st(pg('Display & Brightness','Settings',[['^Appearance','Light;;chk','Dark;;opt'],['^Brightness','Brightness;40;sl','True Tone;;on'],['Text Size;','Bold Text;;off']]),'Brightness','Slide the bar to the right to make it brighter. Left makes it dimmer.')]},
+{id:'font',name:'Make the letters bigger',kw:['font','font size','text size','letters','bigger letters','small letters','big text','cant read','hard to read','zoom','palakihin','laki ng sulat','maliit sulat','maliit ang letra','letra','sulat','display size','magnify'],
+ steps:[H,m('Display & Brightness','Tap Display and Brightness.'),
+  st(pg('Display & Brightness','Settings',[['^Appearance','Light;;chk','Dark;;opt'],['^Brightness','Brightness;60;sl'],['Text Size;','Bold Text;;off']]),'Text Size','Tap Text Size.'),
+  st(pg('Text Size','Back',[['#Apps that support it will change to your text size.'],['Text Size;35;sl']]),'Text Size','Slide the bar to the right. The letters get bigger.')]},
+{id:'volume',name:'Make calls louder',kw:['volume','louder','loud','sound','cant hear','cannot hear','hear','soft','quiet','mute','lakasan','hina','mahina','tunog','lakas ng tunog'],
+ steps:[H,m('Sounds & Haptics','Tap Sounds and Haptics.'),
+  st(pg('Sounds & Haptics','Settings',[['Silent Mode;;off'],['^Ringtone and Alert Volume','Ringer;30;sl','Change with Buttons;;on'],['Ringtone;Reflection','Text Tone;Note']]),'Ringer','Slide the volume bar all the way to the right so you hear calls.')]},
+{id:'ring',name:'Change the ringtone',kw:['ringtone','ring tone','ring sound','call sound','ringing','tone','kanta sa tawag'],
+ steps:[H,m('Sounds & Haptics','Tap Sounds and Haptics.'),
+  st(pg('Sounds & Haptics','Settings',[['Silent Mode;;off'],['^Ringtone and Alert Volume','Ringer;60;sl'],['Ringtone;Reflection','Text Tone;Note']]),'Ringtone','Tap Ringtone.'),
+  st(pg('Ringtone','Sounds',[['^Ringtones','Reflection;;chk','Old Phone;;opt','Marimba;;opt','Chimes;;opt']]),'Old Phone','Tap a sound to hear it. The check mark means it is chosen.')]},
+{id:'notif',name:'Stop annoying alerts',kw:['notification','notifications','alerts','pop up','popups','too many messages','annoying','istorbo','abiso','spam','ads','stop alerts'],
+ steps:[H,m('Notifications','Tap Notifications.'),
+  st(pg('Notifications','Settings',[['Scheduled Summary;Off'],['^Notification Style','Facebook;Banners, Sounds','Lazada;Banners, Sounds','Messages;Banners, Sounds','Shopee;Banners, Sounds']]),'Lazada','Tap the noisy app. Here it is Lazada.'),
+  st(pg('Lazada','Notifications',[['Allow Notifications;;on'],['Sounds;;on','Badges;;on']]),'Allow Notifications','Tap the switch to turn it off. No more alerts from this app.')]},
+{id:'lock',name:'Set a passcode',kw:['lock','screen lock','password','pin','passcode','pattern','fingerprint','face','security','unlock','change password','susi'],
+ steps:[H,m('Passcode & Face Unlock','Scroll down and tap Passcode and Face Unlock.'),
+  st(pg('Passcode & Face Unlock','Settings',[['Set Up Face Unlock;;btn'],['Turn Passcode On;;btn','Change Passcode;;btn','#Your passcode protects your phone if you lose it.']]),'Turn Passcode On','Tap Turn Passcode On. Type 6 numbers you will remember. Type them again to confirm.')]},
+{id:'air',name:'Airplane mode',kw:['airplane','airplane mode','flight mode','plane','eroplano','flight'],
+ steps:[H,m('Airplane Mode','Tap the Airplane Mode switch at the top. Orange plane means on.')]},
+{id:'hot',name:'Share your internet',kw:['hotspot','hot spot','share internet','tethering','share wifi','share data','pa hotspot','pahiram internet'],
+ steps:[H,m('Personal Hotspot','Tap Personal Hotspot.'),
+  st(pg('Personal Hotspot','Settings',[['Allow Others to Join;;off','Wi-Fi Password;lola2026','#Tell the other person your phone name and this password.']]),'Allow Others to Join','Tap the switch. Give the other person the password shown.')]},
+{id:'time',name:'Fix the date and time',kw:['time','date','clock','wrong time','oras','petsa','time zone','timezone','calendar'],
+ steps:[H,m('General','Tap General.'),st(GENP,'Date & Time','Tap Date and Time.'),
+  st(pg('Date & Time','General',[['24-Hour Time;;off'],['Set Automatically;;off','Time Zone;Manila']]),'Set Automatically','Turn on Set Automatically. The phone fixes the time by itself.')]},
+{id:'lang',name:'Change the language',kw:['language','tagalog','filipino','english','wika','lengguwahe','salita','change language','translate'],
+ steps:[H,m('General','Tap General.'),st(GENP,'Language & Region','Tap Language and Region.'),
+  st(pg('Language & Region','General',[['^Preferred Languages','English;Phone language;info','Add Language...;;btn'],['Region;Philippines']]),'Add Language...','Tap Add Language, then pick Filipino.')]},
+{id:'update',name:'Update your phone',kw:['update','software update','system update','upgrade','new version','i update','latest'],
+ steps:[H,m('General','Tap General.'),st(GENP,'Software Update','Tap Software Update.'),
+  st(pg('Software Update','General',[['Automatic Updates;Off'],['^Update available','Version 26.2;1.4 GB;info','Update Now;;btn','#Connect to Wi-Fi and charge your phone first.']]),'Update Now','Tap Update Now. Keep the phone charging.')]},
+{id:'dark',name:'Turn on dark mode',kw:['dark mode','dark theme','night mode','black background','madilim na mode'],
+ steps:[H,m('Display & Brightness','Tap Display and Brightness.'),
+  st(pg('Display & Brightness','Settings',[['^Appearance','Light;;chk','Dark;;opt','Automatic;;off'],['^Brightness','Brightness;60;sl']]),'Dark','Tap Dark. The screen turns dark and is gentle on the eyes at night.')]},
+{id:'loc',name:'Turn on location',kw:['location','gps','map','maps','grab','where am i','lokasyon','waze'],
+ steps:[H,m('Privacy & Security','Scroll down and tap Privacy and Security.'),
+  st(pg('Privacy & Security','Settings',[['Location Services;Off'],['Tracking;','Contacts;','Photos;']]),'Location Services','Tap Location Services.'),
+  st(pg('Location Services','Privacy',[['Location Services;;off','#Grab and Maps need this to find you.'],['Maps;While Using','Grab;While Using']]),'Location Services','Tap the switch so it turns green.')]},
+{id:'uninstall',name:'Remove an app',kw:['uninstall','remove app','delete app','tanggal app','burahin app','too many apps','games'],
+ steps:[H,m('General','Tap General.'),st(GENP,'Phone Storage','Tap Phone Storage.'),
+  st(pg('Phone Storage','General',[['^Phone','58 GB of 64 GB used;;bar'],['Candy Game;1.2 GB','Facebook;4.1 GB','GCash;400 MB']]),'Candy Game','Tap the app you do not use anymore.'),
+  st(pg('Candy Game','Phone Storage',[['App Size;1.2 GB;info'],['Offload App;;btn'],['Delete App;;red']]),'Delete App','Tap Delete App, then tap Delete again to confirm.')]}
+];
+
+/* ---------- matching (forgiving: typos, Taglish) ---------- */
+const norm=s=>(' '+s.toLowerCase().replace(/wi[\s-]?fi/g,'wifi').replace(/blue tooth/g,'bluetooth').replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim()+' ');
+function lev(x,y){if(Math.abs(x.length-y.length)>2)return 9;const d=[...Array(y.length+1).keys()];for(let i=1;i<=x.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=y.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(x[i-1]===y[j-1]?0:1));p=t}}return d[y.length]}
+const near=(a,b)=>a===b||(b.length>=5&&lev(a,b)<=(b.length>=7?2:1));
+function score(text,g){const n=norm(text),toks=n.trim().split(' ');let sc=0;
+ for(const k of g.kw){const kn=norm(k),kt=kn.trim().split(' ');
+  if(n.includes(kn))sc+=3*kt.length;else if(kt.every(t=>toks.some(x=>near(x,t))))sc+=2*kt.length}
+ return sc}
+function match(text){let best=null,bs=0;for(const g of G){const s=score(text,g);if(s>bs){bs=s;best=g}}return bs>=2?best:null}
+const CMD=[['next',/^(next|sunod|susunod|ok|okay|done|tapos na|go|continue)$/],['back',/^(back|go back|balik|bumalik|previous)$/],['again',/^(repeat|again|ulit|ulitin|say again|what)$/],['stop',/^(stop|exit|close|cancel|tama na|finish|home)$/]];
+window.tapGuideMatch=t=>{const g=match(t);return g?g.id:null};
+
+/* ---------- render ---------- */
+const CHEV='<svg class="chev" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SUN_S='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',SUN_L=S(GL.sun.replace(/#fff/g,'currentColor'));
+let cur=null,step=0,num=0,tgt='',lastScreen=null,done=false;
+function cell(r){const[l,v='',k='']=r.split(';');const ic=IC[l];const hit=l===tgt;
+ const cls=['cell',ic?'has':'',hit?'hit':'',k==='btn'?'btnrow':'',k==='red'?'btnrow red':'',k==='on'||k==='off'?'k-tg':''].join(' ');
+ const a=hit?` data-hit role="button" tabindex="0" aria-label="${esc(l)}, tap here"`:'';
+ const n=hit?`<span class="num">${num}</span>`:'';
+ if(k==='bar')return `<div class="cell"><div class="lab">${esc(l)}<div class="bars"><i style="width:48%;background:#ff3b30"></i><i style="width:19%;background:#ff9500"></i><i style="width:14%;background:#ffcc00"></i><i style="width:10%;background:#8e8e93"></i><i style="flex:1;background:var(--fill)"></i></div></div></div>`;
+ if(k==='sl')return `<div class="${cls}"${a}><div class="sl">${l==='Text Size'?'<span style="font-size:13px">A</span>':SUN_S}<div class="slw"><div class="tr" style="--p:${v}%"></div><div class="kn" style="--p:${v}%"></div></div>${l==='Text Size'?'<span style="font-size:22px">A</span>':SUN_L}</div>${n}</div>`;
+ const icon=ic?`<span class="ico" style="background:${ic[0]}">${S(GL[ic[1]])}</span>`:'';
+ const right=k==='on'||k==='off'?`<span class="tg ${k==='on'?'on':''}"></span>`:k==='chk'?'<span class="chk">&#10003;</span>':k==='opt'?'<span class="chk"></span>':(k==='btn'||k==='red'||k==='info'||k==='txt')?(v&&k!=='btn'?`<span class="val">${esc(v)}</span>`:''):`${v?`<span class="val">${esc(v)}</span>`:''}${CHEV}`;
+ return `<div class="${cls}"${a}>${icon}<div class="lab">${esc(l)}</div>${right}${n}</div>`}
+function groups(gs){return gs.map(g=>{let h='',f='';const rows=g.filter(r=>{if(r[0]==='^'){h=r.slice(1);return 0}if(r[0]==='#'){f=r.slice(1);return 0}return 1});
+ return (h?`<div class="gh">${esc(h)}</div>`:'')+(rows.length?`<div class="grp">${rows.map(cell).join('')}</div>`:'')+(f?`<div class="gf">${esc(f)}</div>`:'')}).join('')}
+function app(n){const[bg,g]=APPI[n];const hit=n===tgt;return `<button class="app${hit?' hit':''}" data-app="${n}" ${hit?'data-hit aria-label="'+n+', tap here"':''}><span class="ai" style="background:${bg}">${S(g)}</span><span>${n}</span>${hit?`<span class="num">${num}</span>`:''}</button>`}
+function homeView(){const t=new Date();return `<div class="view home"><div class="widget"><div class="wd"><small>Manila</small><div class="big">31&deg;</div><small style="margin-top:28px">Sunny</small><small>H:33&deg; L:25&deg;</small></div><div class="wd"><div class="day">${t.toLocaleDateString('en-US',{weekday:'long'})}</div><div class="big" style="font-weight:400">${t.getDate()}</div><div class="ev">Pitch practice<br>3:00 PM</div></div></div><div class="grid">${HOME.map(app).join('')}</div><div class="dots"><i></i><i></i></div><div class="dock">${DOCK.map(app).join('')}</div></div>`}
+function setView(s){return `<div class="view"><div class="nav"><div class="nbar">${s.main?'<span></span><span></span>':`<button class="back" data-back>${S('<path d="M11 2 2 10.5 11 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>','0 0 13 21')}${esc(s.back)}</button><span class="ntitle">${esc(s.title)}</span>`}<span></span></div></div><div class="body">${s.main?`<div class="large">Settings</div><div class="search">${S(`<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`)}Search</div><div class="grp"><div class="prof"><span class="av">L</span><div><b>Lola Nena</b><small>Account, Backup and more</small></div></div></div>`:''}${groups(s.groups)}</div></div>`}
+const SBAR=dark=>`<div class="sbar${dark?' light':''}"><span id="clk"></span><span class="ic">${S('<rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/>','0 0 18 12')}${S('<path d="M8.5 2.2a10 10 0 0 1 7 2.9l1.2-1.2A11.7 11.7 0 0 0 .3 3.9l1.2 1.2a10 10 0 0 1 7-2.9zm0 3.4a6.6 6.6 0 0 1 4.6 1.9l1.2-1.2a8.3 8.3 0 0 0-11.6 0l1.2 1.2a6.6 6.6 0 0 1 4.6-1.9zm0 3.4a3.2 3.2 0 0 1 2.2.9L8.5 12.1 6.3 9.9a3.2 3.2 0 0 1 2.2-.9z" fill="currentColor"/>','0 0 17 12.5')}${S('<rect x=".5" y=".5" width="22" height="11.5" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="14" height="8.5" rx="2" fill="currentColor"/><path d="M24 4.3v4a2 2 0 0 0 0-4z" fill="currentColor" opacity=".4"/>','0 0 25 12.5')}</span></div>`;
+
+function stepCard(){if(!cur)return '';const n=cur.steps.length;
+ if(done)return `<div class="step"><div class="donei">${S('<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')}</div><div class="st" style="text-align:center">All done! You did it.</div><div class="sb2" style="grid-template-columns:1fr 1fr"><button class="pb" data-act="again-guide">Show again</button><button class="pb pri" data-act="finish">Finish</button></div></div>`;
+ const s=cur.steps[step];
+ return `<div class="step" role="dialog" aria-live="polite"><div class="sh"><span class="pip">${step+1}</span>Step ${step+1} of ${n} &middot; ${esc(cur.name)}<button class="x" data-act="close" aria-label="Close guide">${S('<path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</button></div><div class="st">${esc(s.say)}</div><div class="prog">${cur.steps.map((_,i)=>`<i class="${i<=step?'d':''}"></i>`).join('')}</div><div class="sb2"><button class="pb" data-act="back" ${step?'':'disabled'}>Back</button><button class="pb" data-act="say" aria-label="Say it again">${S(GL.snd.replace(/#fff/g,'currentColor').replace(/stroke="#fff"/g,'stroke="currentColor"'))}</button><button class="pb pri" data-act="next">${step===n-1?'Done':'Next'}</button></div></div>`}
+
+function render(anim){
+ const s=cur?(done?lastScreen:cur.steps[step].s):(view==='home'?'home':MAIN);
+ tgt=cur&&!done?cur.steps[step].t:'';num=step+1;
+ const isHome=s==='home';
+ $('#scr').innerHTML=`<div class="island"></div>${SBAR(isHome)}${isHome?homeView():setView(s)}${stepCard()}${sheetOpen?'':`<button class="at${cur?' on':''}" data-act="helper" aria-label="Ask for help by voice"><i></i></button>`}${sheetOpen?sheetHtml():''}<div class="hb${isHome?' lt':''}"></div><button class="hbz" data-act="home" aria-label="Home"></button>`;
+ const v=$('#scr .view');if(anim&&v)v.classList.add(anim);
+ clock();
+ const h=$('#scr [data-hit]');if(h){const b=h.closest('.body');if(b){b.style.scrollBehavior='auto';b.scrollTop=Math.max(0,h.offsetTop-150)}}
+ lastScreen=s}
+let view='home';
+function clock(){const c=$('#clk');if(c){const d=new Date();c.textContent=d.getHours()%12||12;c.textContent+=':'+String(d.getMinutes()).padStart(2,'0')}}
+setInterval(clock,20000);
+
+/* ---------- guide flow ---------- */
+function start(g){cur=g;step=0;done=false;view='home';render('zoom');const n=g.steps.length;talk(`Okay. ${g.name}. ${n} step${n>1?'s':''}. Step 1. ${g.steps[0].say}`)}
+function go(d){if(!cur)return;const n=cur.steps.length;if(d>0&&step===n-1){finishGuide();return}
+ const prev=step;step=Math.max(0,Math.min(n-1,step+d));if(step===prev)return;
+ const from=cur.steps[prev].s,to=cur.steps[step].s;render(from==='home'||to==='home'?'zoom':d>0?'push':'pop');talk(`Step ${step+1}. ${cur.steps[step].say}`)}
+function finishGuide(){done=true;render();talk('All done. You did it!')}
+function tapHit(el){el.classList.add('pressed');const tg=el.querySelector('.tg');if(tg)tg.classList.toggle('on');
+ const c=el.querySelector('.chk');if(c){el.parentElement.querySelectorAll('.chk').forEach(x=>x.innerHTML='');c.innerHTML='&#10003;';c.style.visibility='visible'}
+ const kn=el.querySelector('.kn');if(kn){kn.style.transition='left .4s';kn.style.setProperty('--p','90%');el.querySelector('.tr').style.setProperty('--p','90%')}
+ el.querySelector('.num')?.remove();setTimeout(()=>go(1),tg||c||kn?550:180)}
+function closeGuide(){cur=null;done=false;step=0;try{speechSynthesis.cancel()}catch(e){};tts&&tts.stop&&tts.stop();render()}
+
+/* ---------- helper sheet ---------- */
+let sheetOpen=false,heardTxt='',sheetMsg='';
+const CH=[['My phone is full','storage'],['Battery dies fast','battery'],['Change my SIM','sim'],['Connect Wi-Fi','wifi'],['Letters too small','font'],['Cannot hear calls','volume'],['Screen too dark','bright'],['Earphones','bt'],['Too many alerts','notif'],['Set a passcode','lock'],['Share internet','hot'],['Wrong time','time'],['Update phone','update'],['Dark mode','dark'],['Airplane mode','air'],['Language','lang'],['Location','loc'],['Remove an app','uninstall'],['Mobile data','data'],['Ringtone','ring']];
+function sheetHtml(){return `<div class="dim" data-act="shut"></div><div class="sheet" role="dialog" aria-label="Helper"><div class="grab"></div><div class="shh"><b>How can I help?</b><button class="x" data-act="shut" aria-label="Close" style="width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--sub)">${S('<path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>')}</button></div>
+<p class="heard ${heardTxt?'':'q'}" id="heard">${esc(sheetMsg||heardTxt||'Say it your way, like "go me to storage in the setting".')}</p>
+<div class="micz"><button class="mic${listening?' on':''}" id="mic" data-act="mic" aria-label="${listening?'Stop listening':'Talk'}">${S('<rect x="9" y="3" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M6 11.5a6 6 0 0 0 12 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>')}</button><div class="wave${listening?' on':''}" id="wave"><i></i><i></i><i></i><i></i><i></i></div><div class="ml" id="ml">${listening?'Listening...':'Tap to talk'}</div></div>
+<form class="tf" id="tf"><input id="q" placeholder="Or type here" autocomplete="off" aria-label="Type your problem"><button aria-label="Send">${S('<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>')}</button></form>
+<div class="chips">${CH.map(([l,id])=>`<button class="chip" data-chip="${id}">${esc(l)}</button>`).join('')}</div></div>`}
+function openSheet(listen){sheetOpen=true;heardTxt='';sheetMsg='';render();if(listen)listenStart()}
+function shutSheet(){if(listening)listenStop();sheetOpen=false;render()}
+function setHeard(t,q){const h=$('#heard');if(h){h.textContent=t;h.classList.toggle('q',!!q)}}
+function handle(text){text=(text||'').trim();if(!text)return;
+ const n=norm(text).trim();
+ if(cur&&n.split(' ').length<=3){for(const[c,re]of CMD)if(re.test(n)){sheetOpen=false;if(c==='next')go(1);else if(c==='back')go(-1);else if(c==='again'){render();talk(cur.steps[step].say)}else closeGuide();return}}
+ const g=match(text);
+ if(g){setHeard('"'+text+'"');setTimeout(()=>{sheetOpen=false;start(g)},450);return}
+ sheetMsg='Sorry, I did not catch that. Try "battery", "Wi-Fi", "SIM" or "bigger letters".';
+ if(sheetOpen)setHeard('"'+text+'". '+sheetMsg,1);talk(sheetMsg);sheetMsg=''}
+window.tapGuideAsk=handle;window.tapGuideStart=id=>start(G.find(g=>g.id===id));
+
+/* ---------- speaking ---------- */
+let tts=null;
+function talk(t){if(tts){tts.speak(t,{rate:.9,language:'en'}).catch(()=>native(t));return}native(t)}
+function native(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.88;u.lang='en-US';s.speak(u)}catch(e){}}
+function hush(){try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{tts&&tts.stop()}catch(e){}}
+
+/* ---------- listening: Claude dictation, else browser speech, else typing ---------- */
+const VOICE_URL='';
+let dict=null,dictState='wait',listening=false,acc='';
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
+function micUI(on){listening=on;const m=$('#mic'),w=$('#wave'),l=$('#ml');if(m)m.classList.toggle('on',on);if(w)w.classList.toggle('on',on);if(l)l.textContent=on?'Listening...':'Tap to talk';if(on)setHeard('Listening... speak now.',1)}
+function noVoice(why){micUI(false);const h=$('#heard');if(!h)return;h.classList.add('q');
+ h.innerHTML=esc(why)+(VOICE_URL&&framed?` <a href="${VOICE_URL}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:600">Open the voice version</a>`:' Please type below.')}
+function listenStart(){hush();acc='';
+ if(dict){micUI(true);dict.start().then(()=>micUI(true)).catch(e=>{const c=e&&(e.code||e);if(c==='not_granted'){dict=null;dictState='none';noVoice('The microphone was not allowed.')}else if(c==='dismissed'){noVoice('Tap the mic and choose Allow to use your voice.')}else{dict=null;dictState='none';nativeListen()}});return}
+ if(dictState==='wait'&&framed){setHeard('Getting the microphone ready... tap the mic again in a second.',1);return}
+ nativeListen()}
+function listenStop(){if(dict){dict.stop().catch(()=>{})}else if(rec){try{rec.stop()}catch(e){}}micUI(false)}
+function nativeListen(){
+ if(!SR){noVoice('Voice does not work in this browser or view.');return}
+ rec=new SR();rec.lang='en-PH';rec.interimResults=true;rec.maxAlternatives=3;rec.continuous=false;
+ let got=false;
+ rec.onstart=()=>micUI(true);
+ rec.onresult=e=>{let tx='';for(const r of e.results)tx+=r[0].transcript;setHeard(tx);
+  const r=e.results[e.results.length-1];if(r.isFinal&&!got){got=true;let pick=r[0].transcript;for(const alt of r)if(match(alt.transcript)){pick=alt.transcript;break}micUI(false);handle(pick)}};
+ rec.onerror=e=>{const er=e.error;if(er==='not-allowed'||er==='service-not-allowed')noVoice(framed?'The microphone is blocked inside this preview.':'The microphone is blocked. Allow it in your browser settings.');else if(er==='no-speech'){micUI(false);setHeard('I did not hear anything. Tap the mic and talk a bit louder.',1)}else if(er==='network')noVoice('Voice needs internet.');else if(er!=='aborted')noVoice('Voice stopped ('+er+').')};
+ rec.onend=()=>{if(listening)micUI(false)};
+ try{rec.start()}catch(e){noVoice('Voice could not start.')}}
+(async()=>{for(let i=0;i<40&&!(window.claude&&window.claude.use);i++)await new Promise(r=>setTimeout(r,250));
+ if(!(window.claude&&window.claude.use)){dictState='none';return}
+ claude.use('tts').then(t=>{if(t)tts=t}).catch(()=>{});
+ try{const d=await claude.use('dictation');if(!d){dictState='none';return}dict=d;dictState='ready';
+  d.onPartial(({text})=>setHeard((acc+' '+text).trim()));
+  d.onFinal(({text})=>{acc=(acc+' '+text).trim();setHeard(acc);if(match(acc)||CMD.some(([,re])=>re.test(norm(acc).trim()))){const t=acc;acc='';d.stop().catch(()=>{});micUI(false);handle(t)}});
+  d.onState(({state,reason})=>{if(state==='listening')micUI(true);else{micUI(false);if(acc){const t=acc;acc='';handle(t)}else if(reason&&!/stopped/.test(reason)&&$('#heard')&&/Listening/.test($('#heard').textContent))setHeard('I did not hear anything. Tap the mic and try again.',1)}})}catch(e){dictState='none'}})();
+
+/* ---------- events ---------- */
+$('#scr').addEventListener('click',e=>{
+ const hit=e.target.closest('[data-hit]');if(hit&&cur&&!done){tapHit(hit);return}
+ const a=e.target.closest('[data-act]'),chip=e.target.closest('[data-chip]'),ap=e.target.closest('[data-app]'),bk=e.target.closest('[data-back]');
+ if(chip){sheetOpen=false;start(G.find(g=>g.id===chip.dataset.chip));return}
+ if(a){const k=a.dataset.act;
+  if(k==='helper')openSheet(true);else if(k==='shut')shutSheet();else if(k==='mic')listening?listenStop():listenStart();
+  else if(k==='next')go(1);else if(k==='back')go(-1);else if(k==='say')talk(cur.steps[step].say);
+  else if(k==='close'||k==='finish')closeGuide();else if(k==='again-guide')start(cur);
+  else if(k==='home'){if(cur)closeGuide();view='home';render('zoom')}
+  return}
+ if(cur)return;
+ if(ap){const n=ap.dataset.app;if(n==='Settings'){view='settings';render('zoom')}else if(n==='Helper')openSheet(true);else{ap.animate([{transform:'scale(1)'},{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:220})}return}
+ if(bk){view='home';render('zoom')}});
+$('#scr').addEventListener('submit',e=>{e.preventDefault();const q=$('#q');handle(q.value);q.value=''});
+$('#scr').addEventListener('keydown',e=>{const h=e.target.closest('[data-hit]');if(h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tapHit(h)}});
+document.addEventListener('keydown',e=>{if(!cur||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key==='Escape')closeGuide()});
+
+/* ---------- fit: full screen on phones, scaled phone body on bigger screens ---------- */
+function fit(){const full=innerWidth<=520||(matchMedia('(pointer:coarse)').matches&&innerWidth<=900&&innerHeight>innerWidth);
+ document.body.classList.toggle('full',full);
+ if(!full){const k=Math.min(1,(innerHeight-28)/880,(innerWidth-28)/421);$('.frame').style.transform=`scale(${k})`;$('#box').style.width=421*k+'px';$('#box').style.height=880*k+'px'}}
+addEventListener('resize',fit);fit();render();
+}
+</script>
+</body>
+</html>
